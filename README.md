@@ -6,10 +6,10 @@ An easy-to-use, performant RL library based on Jax and NNX.
 git clone https://github.com/marcojira/modrax.git
 cd modrax
 git checkout dev
-uv venv --python 3.10
-source .venv/bin/activate
-uv pip install -e .
-
-# Launch example script
+uv sync --python 3.10
+# Activate venv and Launch example script
+. .venv/bin/activate
 python examples/pqn/minatar.py
+# OR, launch example directly:
+uv run python examples/pqn/minatar.py
 ```

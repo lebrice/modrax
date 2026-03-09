@@ -6,8 +6,6 @@ from typing import Literal
 import jax
 import jax.numpy as jnp
 import numpy as np
-from craftax.craftax.constants import Achievement
-from craftax.craftax_env import make_craftax_env_from_name
 from jaxtyping import Array, Key
 
 from modrax.env.base import Env, EnvConfig, State, StepOutput
@@ -25,6 +23,9 @@ class CraftaxConfig(EnvConfig):
 
 class CraftaxEnv(Env):
     def __init__(self, config: CraftaxConfig):
+        # Import here to avoid loading the craftax textures when this module is imported.
+        from craftax.craftax_env import make_craftax_env_from_name
+
         self._env = make_craftax_env_from_name(config.env_name, auto_reset=False)
         self._env_params = self._env.default_params
 
@@ -64,6 +65,8 @@ class CraftaxEnv(Env):
     @staticmethod
     def _achievements_info(craftax_state) -> dict:
         achievements = craftax_state.achievements * 100.0
+        from craftax.craftax.constants import Achievement
+
         return {a.name.lower(): achievements[a.value] for a in Achievement}
 
     def _get_renderer(self):

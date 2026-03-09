@@ -4,12 +4,15 @@ import math
 from dataclasses import dataclass
 
 import jax
+import rich_argparse
+import simple_parsing
 from flax import nnx
 from jaxtyping import Array, Float, Key
 
 from modrax.alg.ppo import PPOAlg, PPOConfig, PPONetwork, PPONetworkOutput, compute_total_updates
 from modrax.env.base import StateWithMetrics
 from modrax.env.craftax import CraftaxConfig, CraftaxEnv
+from modrax.network.base import NetworkConfig
 from modrax.network.gtrxl import GatedTransformerXL, GTrXLRecurrentState
 from modrax.network.mlp import MLP
 from modrax.optimizer import Optimizer, OptimizerConfig
@@ -19,7 +22,7 @@ from modrax.types import Shape
 
 
 @dataclass(frozen=True)
-class CraftaxGTrXLNetworkConfig:
+class CraftaxGTrXLNetworkConfig(NetworkConfig):
     encoder_dim: int = 256
     policy_hidden_dims: tuple[int, ...] = (256, 256)
     value_hidden_dims: tuple[int, ...] = (256, 256)
@@ -34,6 +37,8 @@ class CraftaxGTrXLNetworkConfig:
 
 @dataclass(frozen=True)
 class CraftaxGTrXLPPOConfig(TrainConfig):
+    """Configuration for this PPO + GTrXL on Craftax experiment."""
+
     env_cfg: CraftaxConfig = CraftaxConfig(
         env_name="Craftax-Symbolic-v1",
         optimistic_reset=True,
@@ -50,7 +55,10 @@ class CraftaxGTrXLPPOConfig(TrainConfig):
         num_updates=4,
         num_envs=1024,
     )
+
     wandb: WandbConfig = WandbConfig(enabled=True, project="modrax")
+    """ Wandb configuration."""
+
     eval_interval: int = 100
     seed: int = 0
     save_gif_wandb: bool = True
@@ -130,5 +138,20 @@ def main(cfg: CraftaxGTrXLPPOConfig):
 
 
 if __name__ == "__main__":
-    cfg = CraftaxGTrXLPPOConfig()
+    # cfg = CraftaxGTrXLPPOConfig()
+    # main(cfg)
+
+    class HelpFormatter(
+        rich_argparse.ArgumentDefaultsRichHelpFormatter,
+        rich_argparse.MetavarTypeRichHelpFormatter,
+        rich_argparse.RawTextRichHelpFormatter,
+        simple_parsing.SimpleHelpFormatter,
+    ):
+        pass
+
+    cfg = simple_parsing.parse(
+        CraftaxGTrXLPPOConfig,
+        formatter_class=HelpFormatter,
+        description=__doc__,
+    )
     main(cfg)

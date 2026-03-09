@@ -22,6 +22,8 @@ from modrax.utils import (
 
 @dataclass(frozen=True)
 class PPOConfig(Config):
+    """Configuration for the PPO algorithm."""
+
     name: str = "PPO"
 
     gamma: float = 0.99

@@ -27,6 +27,8 @@ from modrax.utils import format_metrics, pprint, render_trajectories, save_metri
 
 @dataclass(frozen=True)
 class WandbConfig:
+    """Configuration for Weights & Biases logging."""
+
     enabled: bool = False
     project: str = ""
     entity: str | None = None
@@ -36,6 +38,8 @@ class WandbConfig:
 
 @dataclass(frozen=True)
 class TrainConfig:
+    """Configuration for all the components required for training."""
+
     env_cfg: EnvConfig
     network_cfg: Config
     optimizer_cfg: OptimizerConfig

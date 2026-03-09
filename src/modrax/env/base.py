@@ -15,6 +15,8 @@ from modrax.types import Config, Shape
 
 @dataclass(frozen=True)
 class EnvConfig(Config):
+    """Configuration for the environment."""
+
     env_name: str = ""
     auto_reset: bool = True
     optimistic_reset: bool = False

@@ -11,6 +11,8 @@ from modrax.types import Config
 
 @dataclass(frozen=True)
 class OptimizerConfig(Config):
+    """Configuration for the optimizer."""
+
     optimizer_type: Literal["adam", "radam", "sgd", "rmsprop", "muon"] = "adam"
     learning_rate: float = 3e-4
     lr_decay: bool = False

@@ -1,14 +1,20 @@
 """Wrapper for Octax, from https://github.com/riiswa/octax"""
 
+import warnings
 from dataclasses import dataclass
 from typing import Literal
 
 import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, Key
-from octax.environments import create_environment  # type: ignore
 
 from modrax.env.base import Env, EnvConfig, State, StateWithMetrics, StepOutput
+
+try:
+    from octax.environments import create_environment  # type: ignore
+except ImportError as e:
+    warnings.warn(RuntimeWarning(f"Octax is not installed.\nError: {e}"))
+    create_environment = None
 
 
 @dataclass(frozen=True)
@@ -40,6 +46,8 @@ class OctaxConfig(EnvConfig):
 
 class OctaxEnv(Env):
     def __init__(self, config: OctaxConfig):
+        if create_environment is None:
+            raise ImportError("Octax is not installed.")
         self._env, self._metadata = create_environment(config.env_name)
 
         # Get observation shape by doing a dummy reset
@@ -61,18 +69,14 @@ class OctaxEnv(Env):
             action_mask=jnp.ones(self.action_size, dtype=jnp.bool),
         )
 
-    def _inner_step_fn(
-        self, state: State, action: Array, key: Key[Array, ""]
-    ) -> tuple[StepOutput, State]:
+    def _inner_step_fn(self, state: State, action: Array, key: Key[Array, ""]) -> tuple[StepOutput, State]:
         next_env_state, next_obs, reward, terminated, truncated, info = self._env.step(
             state.env_state, action
         )
 
         done = jnp.logical_or(terminated, truncated).astype(jnp.bool)
 
-        step_output = StepOutput(
-            reward=reward, done=done, truncation=truncated.astype(jnp.bool), info=info
-        )
+        step_output = StepOutput(reward=reward, done=done, truncation=truncated.astype(jnp.bool), info=info)
         new_state = State(
             env_state=next_env_state,
             obs=next_obs,

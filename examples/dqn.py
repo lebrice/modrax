@@ -16,6 +16,7 @@ from modrax.policy import epsilon_greedy_policy
 from modrax.rollout.eval_rollout import eval_rollout
 from modrax.rollout.transitions_rollout import transitions_rollout
 from modrax.training import TrainConfig, WandbConfig, train
+from modrax.types import Config as BaseConfig
 from modrax.utils import (
     compute_training_metrics,
     make_transition_minibatches,
@@ -26,12 +27,12 @@ from modrax.utils import (
 
 
 @dataclass(frozen=True)
-class NetworkConfig:
+class NetworkConfig(BaseConfig):
     hidden_dims: tuple[int, ...] = (128, 128)
 
 
 @dataclass(frozen=True)
-class AlgConfig:
+class AlgConfig(BaseConfig):
     eps: float = 0.05
 
     num_envs: int = 4096
@@ -100,9 +101,7 @@ def dqn_loss(network: DQNNetwork, minibatch, config: AlgConfig):
 
 
 class DQNAlg(Alg):
-    def __init__(
-        self, env: Env, network: Network, optimizer: Optimizer, cfg: AlgConfig, key: jax.Array
-    ):
+    def __init__(self, env: Env, network: Network, optimizer: Optimizer, cfg: AlgConfig, key: jax.Array):
         super().__init__(env, network, optimizer, cfg, key)
         self.total_steps = cfg.total_steps
         self.env_steps_per_epoch = cfg.num_envs * cfg.num_gen_steps
@@ -123,12 +122,8 @@ class DQNAlg(Alg):
 
         # Train
         minibatch_key, update_key = jax.random.split(update_key)
-        minibatches = make_transition_minibatches(
-            transitions, minibatch_key, self.cfg.minibatch_size
-        )
-        loss, infos = update_network_minibatches(
-            network, optimizer, minibatches, dqn_loss, self.cfg
-        )
+        minibatches = make_transition_minibatches(transitions, minibatch_key, self.cfg.minibatch_size)
+        loss, infos = update_network_minibatches(network, optimizer, minibatches, dqn_loss, self.cfg)
 
         metrics = compute_training_metrics(transitions)
         metrics.update(jax.tree.map(lambda x: x.mean(), infos))
@@ -156,9 +151,7 @@ def main():
     key = jax.random.key(cfg.seed)
 
     env = GymnaxEnv(cfg.env_cfg)
-    network = DQNNetwork(
-        env.obs_shape, env.action_size, cfg.network_cfg, cfg.alg_cfg.eps, nnx.Rngs(cfg.seed)
-    )
+    network = DQNNetwork(env.obs_shape, env.action_size, cfg.network_cfg, cfg.alg_cfg.eps, nnx.Rngs(cfg.seed))
     optimizer = Optimizer(cfg.optimizer_cfg, network)
     alg = DQNAlg(env, network, optimizer, cfg.alg_cfg, key)
 

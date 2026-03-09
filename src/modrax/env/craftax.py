@@ -10,7 +10,7 @@ from craftax.craftax.constants import Achievement
 from craftax.craftax_env import make_craftax_env_from_name
 from jaxtyping import Array, Key
 
-from modrax.env.base import Env, EnvConfig, State, StateWithMetrics, StepOutput
+from modrax.env.base import Env, EnvConfig, State, StepOutput
 
 
 @dataclass(frozen=True)
@@ -73,10 +73,10 @@ class CraftaxEnv(Env):
             from craftax.craftax.renderer import render_craftax_pixels
         return render_craftax_pixels
 
-    def render(self, state: State | StateWithMetrics) -> np.ndarray:
+    def render(self, state: State) -> np.ndarray:
         rgb_array = self._get_renderer()(state.env_state, block_pixel_size=16)
         return np.array(rgb_array, dtype=np.uint8)
 
-    def batch_render(self, states: StateWithMetrics) -> np.ndarray:
-        frames = jax.vmap(self._get_renderer(), in_axes=(0, None))(states.env_state, 16)
+    def batch_render(self, states: State) -> np.ndarray:
+        frames = jax.vmap(self._get_renderer(), in_axes=0)(states.env_state, block_pixel_size=16)
         return np.array(frames, dtype=np.uint8)

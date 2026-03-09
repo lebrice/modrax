@@ -10,6 +10,8 @@ from jaxtyping import Array, Bool, Float, Int, Key
 
 from modrax.types import Config, Shape
 
+# from modrax.utils import jit
+
 
 @dataclass(frozen=True)
 class EnvConfig(Config):
@@ -23,14 +25,18 @@ class EnvConfig(Config):
 EnvState = Any
 
 
-class State(NamedTuple):
+@jax.tree_util.register_dataclass
+@dataclass(frozen=True)
+class State:
     env_state: EnvState
     obs: Float[Array, "..."]
     action_mask: Bool[Array, "..."]
-    info: Any = None
+    info: Any
 
 
-class StateWithMetrics(NamedTuple):
+@jax.tree_util.register_dataclass
+@dataclass(frozen=True)
+class StateWithMetrics(State):
     """Add episode-level metrics (return and length)."""
 
     env_state: EnvState
@@ -104,11 +110,11 @@ class Env:
 
         return jax.vmap(self._step_single)(state, reset_state, action, keys)
 
-    def render(self, state: State | StateWithMetrics) -> np.ndarray:
+    def render(self, state: State) -> np.ndarray:
         """Render a single environment state to RGB image (H, W, 3) uint8."""
         raise NotImplementedError("Subclasses must implement render")
 
-    def batch_render(self, states: StateWithMetrics) -> np.ndarray:
+    def batch_render(self, states: State) -> np.ndarray:
         """Render a batch of states [B ...], returning array of shape (B, H, W, 3) uint8."""
         frames = [self.render(jax.tree.map(lambda x: x[i], states)) for i in range(states.obs.shape[0])]
         return np.stack(frames)

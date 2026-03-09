@@ -7,11 +7,9 @@ name = "modrax"
 version = "0.1.0"
 description = "A modular JAX reinforcement learning framework with composable components"
 readme = "README.md"
-requires-python = ">=3.10"
-license = {text = "MIT"}
-authors = [
-    {name = "Marco Jiralerspong"}
-]
+requires-python = ">=3.13,<3.14"
+license = { text = "MIT" }
+authors = [{ name = "Marco Jiralerspong" }]
 dependencies = [
     "jax[cuda]",
     "jaxlib",
@@ -35,13 +33,15 @@ dependencies = [
     "playground",
 ]
 
-[project.optional-dependencies]
-dev = [
-    "pytest",
-    "pytest-cov",
-    "ruff",
-    "mypy",
-]
+[tool.uv]
+environments = ["sys_platform == 'darwin'", "sys_platform == 'linux'"]
+
+[dependency-groups]
+dev = ["pytest>=9.0.2", "pytest-cov", "ruff", "mypy"]
+
+[tool.pytest.ini_options]
+addopts = "--jaxtyping-packages=modrax --cov=src/modrax --cov-report=term-missing"
+testpaths = ["tests"]
 
 [tool.hatch.metadata]
 allow-direct-references = true

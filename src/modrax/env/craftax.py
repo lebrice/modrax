@@ -13,7 +13,7 @@ from jaxtyping import Array, Key
 from modrax.env.base import Env, EnvConfig, State, StateWithMetrics, StepOutput
 
 
-@dataclass
+@dataclass(frozen=True)
 class CraftaxConfig(EnvConfig):
     env_name: Literal[
         "Craftax-Symbolic-v1",
@@ -44,9 +44,7 @@ class CraftaxEnv(Env):
             info=self._achievements_info(craftax_state),
         )
 
-    def _inner_step_fn(
-        self, state: State, action: Array, key: Key[Array, ""]
-    ) -> tuple[StepOutput, State]:
+    def _inner_step_fn(self, state: State, action: Array, key: Key[Array, ""]) -> tuple[StepOutput, State]:
         obs, craftax_state, reward, done, info = self._env.step(
             key, state.env_state, action, self._env_params
         )

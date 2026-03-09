@@ -3,11 +3,11 @@
 import dataclasses
 import os
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import imageio.v3 as iio
-import wandb
 
+import wandb
 from modrax.alg.base import Alg
 from modrax.optimizer import Optimizer, OptimizerConfig
 from modrax.types import Config
@@ -25,7 +25,7 @@ from modrax.network.base import Network
 from modrax.utils import format_metrics, pprint, render_trajectories, save_metrics_jsonl
 
 
-@dataclass
+@dataclass(frozen=True)
 class WandbConfig:
     enabled: bool = False
     project: str = ""
@@ -34,8 +34,8 @@ class WandbConfig:
     tags: tuple[str] | None = None
 
 
-@dataclass
-class TrainConfig(Config):
+@dataclass(frozen=True)
+class TrainConfig:
     env_cfg: EnvConfig
     network_cfg: Config
     optimizer_cfg: OptimizerConfig
@@ -45,7 +45,7 @@ class TrainConfig(Config):
 
     eval_interval: int = 0
 
-    wandb: WandbConfig = field(default_factory=WandbConfig)
+    wandb: WandbConfig = WandbConfig()
     display_network: bool = False
     save_path: str | None = None
     save_gif_wandb: bool = False

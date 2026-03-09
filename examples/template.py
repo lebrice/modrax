@@ -1,35 +1,26 @@
 from dataclasses import dataclass
-from typing import Any
 
 import jax
-import jax.numpy as jnp
 from flax import nnx, struct
 
 from modrax.alg.base import Alg
-from modrax.env.base import Env, StateWithMetrics
+from modrax.env.base import Env
 from modrax.network import Network
 from modrax.optimizer import Optimizer, OptimizerConfig
-from modrax.rollout.eval_rollout import eval_rollout
-from modrax.rollout.transitions_rollout import transitions_rollout
-from modrax.training import TrainConfig, WandbConfig, train
-from modrax.utils import (
-    compute_training_metrics,
-    make_transition_minibatches,
-    update_network_minibatches,
-)
+from modrax.training import TrainConfig, WandbConfig
 
 """ CONFIG """
 
 
-@dataclass
+@dataclass(frozen=True)
 class NetworkConfig: ...
 
 
-@dataclass
+@dataclass(frozen=True)
 class AlgConfig: ...
 
 
-@dataclass
+@dataclass(frozen=True)
 class Config(TrainConfig):
     env_cfg: ... = ...
     network_cfg: NetworkConfig = NetworkConfig()

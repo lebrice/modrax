@@ -3,7 +3,6 @@ from typing import Any
 
 import jax
 import jax.numpy as jnp
-import optax
 from flax import nnx, struct
 from jaxtyping import Array, Float, Int, Key
 
@@ -21,7 +20,7 @@ from modrax.utils import (
 )
 
 
-@dataclass
+@dataclass(frozen=True)
 class PPOConfig(Config):
     name: str = "PPO"
 

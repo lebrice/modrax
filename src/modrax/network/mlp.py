@@ -1,4 +1,4 @@
-"""Simple implementation of MLP for general use"""
+"""Simple implementation of MLP for general use."""
 
 from typing import Callable, Sequence
 
@@ -21,8 +21,8 @@ class MLP(nnx.Module):
         self.layer_norm = layer_norm
 
         # Build layers
-        self.layers = []
-        self.layer_norms = []
+        self.layers = nnx.List()
+        self.layer_norms = nnx.List()
         layer_sizes = [input_dim] + list(hidden_dims)
 
         for i in range(len(layer_sizes) - 1):
@@ -36,7 +36,8 @@ class MLP(nnx.Module):
         self.output_layer = nnx.Linear(layer_sizes[-1], output_dim, rngs=rngs)
 
     def __call__(self, x: Float[Array, "... D"]) -> Float[Array, "... D"]:
-        """Apply MLP to the last dimension, broadcasting over all leading dims."""
+        """Apply MLP to the last dimension, broadcasting over all leading
+        dims."""
         x = x.astype(jnp.float32)
 
         for i, layer in enumerate(self.layers):

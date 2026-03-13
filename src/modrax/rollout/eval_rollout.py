@@ -18,8 +18,9 @@ def eval_rollout(
 ) -> tuple[dict[str, Float[Array, ""]], StateWithMetrics]:
     """Run evaluation episodes and return mean metrics + trajectories.
 
-    Resets the env, runs up to max_steps, and tracks the first completed episode per env.
-    If an env never finishes, its accumulated return/length at max_steps is used.
+    Resets the env, runs up to max_steps, and tracks the first completed
+    episode per env. If an env never finishes, its accumulated
+    return/length at max_steps is used.
     """
     eval_env_state = env.reset(jax.random.split(key, num_envs))
 

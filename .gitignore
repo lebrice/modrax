@@ -73,3 +73,6 @@ outputs/
 checkpoints/
 wandb/
 exps/
+
+
+uv.lock

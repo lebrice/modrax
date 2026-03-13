@@ -1,5 +1,4 @@
-"""
-Gating module for GTrXL
+"""Gating module for GTrXL.
 
 Inspired by:
 - https://github.com/Reytuag/transformerXL_PPO_JAX

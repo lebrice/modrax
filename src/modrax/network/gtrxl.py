@@ -1,6 +1,6 @@
-"""
-Implementation of GTrXL as described in "Stabilizing Transformers for Reinforcement Learning"
-Follows the notation and description in "Stabilizing Transformers for Reinforcement Learning"
+"""Implementation of GTrXL as described in "Stabilizing Transformers for
+Reinforcement Learning" Follows the notation and description in "Stabilizing
+Transformers for Reinforcement Learning".
 
 Inspired by:
 - https://github.com/Reytuag/transformerXL_PPO_JAX
@@ -158,8 +158,7 @@ class GatedTransformerXL(nnx.Module):
         segment_encoded_obs = jnp.reshape(
             x, (segment_batch_size, self.segment_len, *x.shape[2:])
         )  # [B * NumSeg, SegLen, D]
-
-        """ MEMORY """
+        """MEMORY."""
         memory = jnp.reshape(
             saved_memory,
             (saved_memory.shape[0], num_segments, self.segment_len, *saved_memory.shape[2:]),
@@ -179,8 +178,7 @@ class GatedTransformerXL(nnx.Module):
         memory = jnp.reshape(
             segment_memory, (segment_batch_size, init_memory.shape[1], *segment_memory.shape[3:])
         )  # [B * NumSeg, M, L, D]
-
-        """ MASK """
+        """MASK."""
         mask = mask.at[:, :, :, :, -1].set(1)  # Add attention to the current observation
 
         # Reshape per segment

@@ -18,13 +18,19 @@ class NetworkConfig(Config):
 
 
 class Network(nnx.Module):
-    """Base class for all network types. Enables loading/saving functionality"""
+    """Base class for all network types.
+
+    Enables loading/saving functionality
+    """
 
     def policy(
         self, env_state: StateWithMetrics, key: Key[Array, ""]
     ) -> tuple[Int[Array, " B"], Any]:
-        """Select actions given the current env state. Returns (actions, network_output)
-        where network_output contains algorithm-specific data stored during rollout collection."""
+        """Select actions given the current env state.
+
+        Returns (actions, network_output) where network_output contains
+        algorithm-specific data stored during rollout collection.
+        """
         raise NotImplementedError
 
     def reset(self, done: Float[Array, " B"]):

@@ -40,8 +40,6 @@ class MyNetwork(Network):
     def __call__(self, x): ...
 
     def policy(self, env_state, key): ...
-
-
 """ ALGORITHM """
 
 
@@ -53,9 +51,7 @@ def loss_fn(network: MyNetwork, minibatch, config: AlgConfig): ...
 
 
 class MyAlg(Alg):
-    def __init__(
-        self, env: Env, network: Network, optimizer: Optimizer, cfg: AlgConfig, key: jax.Array
-    ):
+    def __init__(self, env: Env, network: Network, optimizer: Optimizer, cfg: AlgConfig, key: jax.Array):
         super().__init__(env, network, optimizer, cfg, key)
         ...
 
@@ -68,12 +64,12 @@ class MyAlg(Alg):
 
 def main():
     cfg = Config()
-    key = jax.random.key(cfg.seed)
+    key = jax.random.key(cfg.seed)  # noqa
 
-    env = ...
+    env = ...  # noqa
     network = ...
-    optimizer = ...
-    alg = ...
+    optimizer = ...  # noqa
+    alg = ...  # noqa
 
     # TODO: Uncomment once done!
     # network = train(env, network, optimizer, alg, cfg)

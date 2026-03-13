@@ -96,9 +96,7 @@ def compute_targets(
     lambda_return = rewards[:, -2] + config.gamma * (1 - dones[:, -2]) * last_q
     prev_q = jnp.max(q_targets[:, -2], axis=-1)
 
-    scan_fn = nnx.scan(
-        backwards_step, in_axes=(nnx.Carry, 1), out_axes=(nnx.Carry, 1), reverse=True
-    )
+    scan_fn = nnx.scan(backwards_step, in_axes=(nnx.Carry, 1), out_axes=(nnx.Carry, 1), reverse=True)
     _, targets = scan_fn(
         (lambda_return, prev_q),
         (rewards[:, :-2], dones[:, :-2], q_targets[:, :-2]),
@@ -123,9 +121,7 @@ def pqn_loss(network: PQNNetwork, minibatch, config: PQNConfig):
 def pqn_recurrent_loss(network: PQNNetwork, minibatch, config: PQNConfig):
     traj = minibatch["trajectory"]
 
-    q_values = network.train_forward(
-        traj.obs, traj.dones, minibatch["init_carry"], traj.network_output.carry
-    )
+    q_values = network.train_forward(traj.obs, traj.dones, minibatch["init_carry"], traj.network_output.carry)
     target_q_values = jax.lax.stop_gradient(q_values)
 
     # Compute targets
@@ -170,6 +166,7 @@ class PQNAlg(Alg):
         env_state = self.env.reset(jax.random.split(key, self.cfg.num_envs))
         self.state = PQNState(nnx.split((self.network, self.optimizer)), env_state, 0)
         self.loop = nnx.jit(self._loop)
+
     def _loop(self, state: PQNState, key):
         rollout_key, update_key = jax.random.split(key)
         network, optimizer = nnx.merge(*state.agent_state)
@@ -199,10 +196,9 @@ class PQNAlg(Alg):
                     network, optimizer, minibatches, pqn_recurrent_loss, self.cfg
                 )
             else:
-                # If network is not recurrent, targets need to be computed before trajectory gets split into transitions
-                q_targets = network.train_forward(
-                    trajectory.obs.reshape(-1, *trajectory.obs.shape[2:])
-                )
+                # If network is not recurrent, targets need to be computed before trajectory gets split into
+                # transitions
+                q_targets = network.train_forward(trajectory.obs.reshape(-1, *trajectory.obs.shape[2:]))
                 q_targets = q_targets.reshape(trajectory.obs.shape[0], trajectory.obs.shape[1], -1)
 
                 targets = compute_targets(trajectory.rewards, trajectory.dones, q_targets, self.cfg)
@@ -211,14 +207,10 @@ class PQNAlg(Alg):
                     "targets": targets,
                 }
 
-                minibatch_size = (
-                    self.cfg.num_envs * self.cfg.num_timesteps
-                ) // self.cfg.num_minibatches
+                minibatch_size = (self.cfg.num_envs * self.cfg.num_timesteps) // self.cfg.num_minibatches
                 minibatches = make_transition_minibatches(all_data, epoch_key, minibatch_size)
 
-                loss, infos = update_network_minibatches(
-                    network, optimizer, minibatches, pqn_loss, self.cfg
-                )
+                loss, infos = update_network_minibatches(network, optimizer, minibatches, pqn_loss, self.cfg)
 
         metrics = compute_training_metrics(trajectory)
         metrics.update(jax.tree.map(lambda x: x.mean(), infos))

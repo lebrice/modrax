@@ -86,10 +86,11 @@ class OctaxEnv(Env):
         return step_output, new_state
 
     def render(self, state: State | StateWithMetrics) -> np.ndarray:
-        """
-        Render Octax environment observation.
-        Converts boolean observation to RGB image where False=white and True=black.
-        For frameskipped observations (4 x W x H), takes the most recent frame.
+        """Render Octax environment observation.
+
+        Converts boolean observation to RGB image where False=white and
+        True=black. For frameskipped observations (4 x W x H), takes the
+        most recent frame.
         """
         obs = state.obs
 

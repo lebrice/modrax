@@ -84,7 +84,8 @@ class NnxRNN(nnx.Module):
     def train_forward(
         self, x: Float[Array, "B T D"], dones: Float[Array, "B T"], init_carry
     ) -> Float[Array, "B T H"]:
-        """Scan through time dimension, resetting carry at episode boundaries."""
+        """Scan through time dimension, resetting carry at episode
+        boundaries."""
 
         def step(carry, inputs):
             x, done = inputs
@@ -103,7 +104,10 @@ class NnxRNN(nnx.Module):
         return carry, out
 
     def __call__(self, x: Float[Array, "B D"]):
-        """Single eval step, advances stored carry. Returns (store_carry, out)."""
+        """Single eval step, advances stored carry.
+
+        Returns (store_carry, out).
+        """
         new_carry, out = self._step(self.carry.value, x)
         self.carry.value = new_carry
         return new_carry, out

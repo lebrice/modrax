@@ -3,7 +3,7 @@
 import pytest
 from helpers import BaseEnvTest, run_env_test
 
-from modrax.env.base import Env, EnvState
+from modrax.env.base import EnvState
 from modrax.env.pgx import PGXConfig, PGXEnv
 
 TEST_ENVS = [
@@ -21,7 +21,7 @@ def test_pgx_env(env_name):
     run_env_test(env, num_envs=4, num_steps=8)
 
 
-class TestPgxEnv(BaseEnvTest):
+class TestPgxEnv(BaseEnvTest[PGXEnv]):
     @pytest.fixture(scope="class", params=TEST_ENVS)
     def env_name(self, request):
         return request.param
@@ -40,9 +40,9 @@ class TestPgxEnv(BaseEnvTest):
         return 8
 
     @pytest.mark.xfail(reason="Seems like rendering doesn't work with PGX environments.", raises=TypeError)
-    def test_rendering(self, env: Env, final_state: EnvState, request: pytest.FixtureRequest):
+    def test_rendering(self, env: PGXEnv, final_state: EnvState, request: pytest.FixtureRequest):
         return super().test_rendering(env, final_state, request)
 
     @pytest.mark.xfail(reason="Seems like rendering doesn't work with PGX environments.", raises=TypeError)
-    def test_batch_rendering(self, env: Env, final_state: EnvState, request: pytest.FixtureRequest):
+    def test_batch_rendering(self, env: PGXEnv, final_state: EnvState, request: pytest.FixtureRequest):
         return super().test_batch_rendering(env, final_state, request)

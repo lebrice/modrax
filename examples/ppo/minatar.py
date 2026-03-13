@@ -1,4 +1,4 @@
-"""Train PPO on MinAtar"""
+"""Train PPO on MinAtar."""
 
 import math
 from dataclasses import dataclass

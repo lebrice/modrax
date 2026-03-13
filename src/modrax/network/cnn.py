@@ -3,7 +3,6 @@
 from typing import Callable, Sequence
 
 import jax
-import jax.numpy as jnp
 from flax import nnx
 from flax.nnx import initializers
 from jaxtyping import Array, Float

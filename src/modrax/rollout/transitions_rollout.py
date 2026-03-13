@@ -10,7 +10,10 @@ from modrax.network.base import Network
 
 @struct.dataclass
 class Transition:
-    """A single (s, a, s') transition collected per step. Stacked over T steps by transitions_rollout."""
+    """A single (s, a, s') transition collected per step.
+
+    Stacked over T steps by transitions_rollout.
+    """
 
     obs: Float[Array, "B ..."]
     next_obs: Float[Array, "B ..."]

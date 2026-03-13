@@ -54,9 +54,6 @@ packages = ["src/modrax"]
 [tool.ruff]
 line-length = 110
 
-[tool.docformatter]
-line-length = 110
-
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP"]
 ignore = ["F722", "N803", "N806", "UP035", "N811"]

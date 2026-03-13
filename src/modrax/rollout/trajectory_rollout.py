@@ -11,7 +11,10 @@ from modrax.network.base import Network
 
 @struct.dataclass
 class Trajectory:
-    """A sequence of experience collected over T steps from B parallel envs. Returned in (B, T, ...) order."""
+    """A sequence of experience collected over T steps from B parallel envs.
+
+    Returned in (B, T, ...) order.
+    """
 
     obs: Float[Array, "T B ..."]
     info: Any
@@ -32,7 +35,8 @@ def trajectory_rollout(
     key: Key[Array, ""],
     random_action=False,
 ) -> tuple[StateWithMetrics, Trajectory]:
-    """Collect num_steps of experience from B parallel envs for on-policy training.
+    """Collect num_steps of experience from B parallel envs for on-policy
+    training.
 
     Resets network hidden state on episode boundaries. Output arrays are transposed
     to (B, T, ...) order for convenient per-env processing.

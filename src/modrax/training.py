@@ -102,7 +102,10 @@ def flatten_cfg(config: TrainConfig) -> dict:
 
 
 def train(env: Env, network: Network, optimizer: Optimizer, alg: Alg, cfg: TrainConfig) -> Network:
-    """Run training loop. Supports both standard and recurrent networks."""
+    """Run training loop.
+
+    Supports both standard and recurrent networks.
+    """
     key = jax.random.key(cfg.seed)
 
     num_params = sum(p.size for p in jax.tree.leaves(nnx.state(network, nnx.Param)))

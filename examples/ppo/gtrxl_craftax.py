@@ -57,7 +57,7 @@ class CraftaxGTrXLPPOConfig(TrainConfig):
     )
 
     wandb: WandbConfig = WandbConfig(enabled=True, project="modrax")
-    """ Wandb configuration."""
+    """Wandb configuration."""
 
     eval_interval: int = 100
     seed: int = 0

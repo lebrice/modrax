@@ -117,7 +117,8 @@ class Env:
         raise NotImplementedError("Subclasses must implement render")
 
     def batch_render(self, states: State) -> np.ndarray:
-        """Render a batch of states [B ...], returning array of shape (B, H, W, 3) uint8."""
+        """Render a batch of states [B ...], returning array of shape (B, H, W,
+        3) uint8."""
         frames = [self.render(jax.tree.map(lambda x: x[i], states)) for i in range(states.obs.shape[0])]
         return np.stack(frames)
 
@@ -180,13 +181,19 @@ class Env:
         )
 
     def _inner_reset_fn(self, key: Key[Array, ""]) -> State:
-        """Reset a single environment. Subclasses must override this."""
+        """Reset a single environment.
+
+        Subclasses must override this.
+        """
         raise NotImplementedError("Subclasses must implement _inner_reset_fn")
 
     def _inner_step_fn(
         self, state: State, action: Float[Array, "..."], key: Key[Array, ""]
     ) -> tuple[StepOutput, State]:
-        """Step a single environment. Subclasses must override this."""
+        """Step a single environment.
+
+        Subclasses must override this.
+        """
         raise NotImplementedError("Subclasses must implement _inner_step_fn")
 
     def __hash__(self) -> int:

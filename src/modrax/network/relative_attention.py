@@ -1,6 +1,5 @@
-"""
-Implementation of relative multi-head attention as described in
-"Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context"
+"""Implementation of relative multi-head attention as described in
+"Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context".
 
 Follows the notation and description in "Stabilizing Transformers for Reinforcement Learning"
 
@@ -98,9 +97,8 @@ def make_pos_emb(batch_size: int, seq_length: int, embed_dim: int):
 
 
 def rel_shift(x: Float[Array, "B H T T+M"], mask: bool = True):
-    """
-    x is [B, H, T, T + M]
-    For each [B, H] we want to apply the following transform:
+    """X is [B, H, T, T + M] For each [B, H] we want to apply the following
+    transform:
 
     (0,0)     ...  (0,T+M-1)
     ⋮               ⋮
@@ -168,9 +166,10 @@ def dot_attention(
 
 
 def make_causal_mask(M: int, T: int):
-    """
-    Makes a [1, 1, T, M + T] causal mask that ensures that the query does not attend
-    to tokens after it. 1 when t
+    """Makes a [1, 1, T, M + T] causal mask that ensures that the query does
+    not attend to tokens after it.
+
+    1 when t
     """
     mask = jnp.tril(jnp.ones((T, T)))
     mask = jnp.concat([jnp.ones((T, M)), mask], axis=-1)

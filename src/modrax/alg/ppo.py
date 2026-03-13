@@ -50,7 +50,7 @@ class PPONetworkOutput:
 
 
 class PPONetwork(Network):
-    """Abstract base class for PPO networks"""
+    """Abstract base class for PPO networks."""
 
     def train_forward(
         self,

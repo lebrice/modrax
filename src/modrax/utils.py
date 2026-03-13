@@ -119,7 +119,8 @@ def make_trajectory_minibatches(data: PyTree, key: Key[Array, ""], minibatch_siz
 
 
 def make_transition_minibatches(all_data: PyTree, key: Key[Array, ""], minibatch_size: int):
-    """Create minibatches by flattening B x T, shuffling all transitions, then batching."""
+    """Create minibatches by flattening B x T, shuffling all transitions, then
+    batching."""
     flat_data = jax.tree.map(lambda x: x.reshape(-1, *x.shape[2:]), all_data)
     num_samples = jax.tree.leaves(flat_data)[0].shape[0]
 
@@ -184,7 +185,8 @@ def finite_mean(x: Array) -> Array:
 
 
 def ema_update(source: nnx.Module, target: nnx.Module, tau: float):
-    """Update target network parameters with exponential moving average of source."""
+    """Update target network parameters with exponential moving average of
+    source."""
     source_params = nnx.state(source, nnx.Param)
     target_params = nnx.state(target, nnx.Param)
     new_target_params = jax.tree.map(

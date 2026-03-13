@@ -1,8 +1,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TypeAlias
 
-Shape: TypeAlias = Sequence[int]
+type Shape = Sequence[int]
 
 
 @dataclass(frozen=True)

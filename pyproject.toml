@@ -35,6 +35,7 @@ dependencies = [
     "playground",
     "simple-parsing>=0.1.8",
     "rich-argparse>=1.7.2",
+    "einops>=0.8.2",
 ]
 
 [dependency-groups]

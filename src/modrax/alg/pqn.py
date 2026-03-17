@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, SupportsFloat
 
 import jax
 import jax.numpy as jnp
@@ -51,6 +51,9 @@ class PQNNetworkOutput:
 
 class PQNNetwork(Network):
     """Abstract base class for PQN networks."""
+
+    eps: SupportsFloat
+    is_recurrent: bool
 
     def train_forward(
         self,

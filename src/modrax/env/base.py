@@ -70,7 +70,7 @@ class Env:
         Returns:
             StateWithMetrics with episode_return and episode_length initialized to 0.
         """
-        return jax.vmap(self._reset_single)(keys)
+        return jax.vmap(self.reset_single)(keys)
 
     @nnx.jit(static_argnames=["self"])
     def step(
@@ -94,15 +94,15 @@ class Env:
         if self.config.optimistic_reset:
             num_resets = self.config.num_reset_envs
             reset_keys = jax.random.split(keys[0], num_resets)
-            reset_state = jax.vmap(self._reset_single)(reset_keys)
+            reset_state = jax.vmap(self.reset_single)(reset_keys)
             indices = jax.vmap(lambda k: jax.random.choice(k, jnp.arange(num_resets)))(keys)
             reset_state = jax.tree.map(lambda x: x[indices], reset_state)
         elif self.config.auto_reset:
-            reset_state = jax.vmap(self._reset_single)(keys)
+            reset_state = jax.vmap(self.reset_single)(keys)
         else:
             reset_state = state
 
-        return jax.vmap(self._step_single)(state, reset_state, action, keys)
+        return jax.vmap(self.step_single)(state, reset_state, action, keys)
 
     def render(self, state: State | StateWithMetrics) -> np.ndarray:
         """Render a single environment state to RGB image (H, W, 3) uint8."""
@@ -119,7 +119,7 @@ class Env:
         """Sample random actions for num_envs environments."""
         return jax.random.randint(key, (num_envs,), 0, self.action_size)
 
-    def _reset_single(self, key: Key[Array, ""]) -> StateWithMetrics:
+    def reset_single(self, key: Key[Array, ""]) -> StateWithMetrics:
         """Reset a single environment and wrap with metrics."""
         state = self._inner_reset_fn(key)
         return StateWithMetrics(
@@ -131,7 +131,7 @@ class Env:
             episode_length=jnp.zeros((), dtype=jnp.int32),
         )
 
-    def _step_single(
+    def step_single(
         self,
         state: StateWithMetrics,
         reset_state: StateWithMetrics,

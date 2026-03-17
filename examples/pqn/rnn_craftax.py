@@ -5,7 +5,6 @@ import dataclasses
 
 import jax
 import jax.numpy as jnp
-import nagano as ngn
 from flax import nnx
 from jaxtyping import Array, Float, Int, Key
 
@@ -17,6 +16,7 @@ from modrax.optimizer import Optimizer, OptimizerConfig
 from modrax.policy import epsilon_greedy_policy
 from modrax.training import TrainConfig, WandbConfig, train
 from modrax.types import Config, Shape
+from modrax.utils import add_cli
 
 
 @dataclass(frozen=True)
@@ -177,7 +177,8 @@ class CraftaxRNNNetwork(PQNNetwork):
         return (self.rnn.carry.value, self.last_action.value)
 
 
-def main(cfg):
+@add_cli
+def main(cfg: CraftaxPQNConfig):
     key = jax.random.key(cfg.seed)
 
     # Init objects
@@ -191,7 +192,9 @@ def main(cfg):
     train(env, network, optimizer, alg, cfg)
 
 
-if __name__ == "__main__":
+def nagano_main():
+    import nagano as ngn  # type: ignore
+
     project = ngn.init("modrax")
 
     gpu = ngn.GPU.L40S
@@ -222,3 +225,7 @@ if __name__ == "__main__":
         ],
         num_workers=2,
     )
+
+
+if __name__ == "__main__":
+    main()

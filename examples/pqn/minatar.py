@@ -38,7 +38,7 @@ class MinatarNetwork(PQNNetwork):
     def __init__(self, obs_shape, action_size: int, cfg: MinatarNetworkConfig, rngs: nnx.Rngs):
         self.is_recurrent = False
         self.cfg = cfg
-        self.eps = 1.0
+        self.eps = nnx.data(1.0)
         h, w, in_channels = obs_shape
 
         self.conv = nnx.Conv(

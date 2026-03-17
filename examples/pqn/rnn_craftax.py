@@ -70,7 +70,7 @@ class CraftaxRNNNetwork(PQNNetwork):
     ):
         self.is_recurrent = True
         self.cfg = cfg
-        self.eps = 1.0
+        self.eps = nnx.data(1.0)
         self.action_size = action_size
         obs_dim = 1
         for d in obs_shape:

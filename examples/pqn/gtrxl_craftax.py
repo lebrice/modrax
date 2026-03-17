@@ -11,7 +11,7 @@ from jaxtyping import Array, Float, Int, Key
 from modrax.alg.pqn import PQNAlg, PQNConfig, PQNNetwork, PQNNetworkOutput, compute_total_updates
 from modrax.env.base import StateWithMetrics
 from modrax.env.craftax import CraftaxConfig, CraftaxEnv
-from modrax.network.gtrxl import GatedTransformerXL, GTrXLRecurrentState
+from modrax.network.gtrxl import GatedTransformerXL
 from modrax.optimizer import Optimizer, OptimizerConfig
 from modrax.policy import epsilon_greedy_policy
 from modrax.training import TrainConfig, WandbConfig, train
@@ -79,7 +79,7 @@ class CraftaxGTrXLNetwork(PQNNetwork):
     ):
         self.is_recurrent = True
         self.cfg = cfg
-        self.eps = 1.0
+        self.eps = nnx.data(1.0)
         self.action_size = action_size
         obs_dim = 1
         for d in obs_shape:

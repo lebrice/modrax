@@ -6,7 +6,6 @@ from typing import Literal
 import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, Key
-from octax.environments import create_environment  # type: ignore
 
 from modrax.env.base import Env, EnvConfig, State, StateWithMetrics, StepOutput
 
@@ -40,6 +39,8 @@ class OctaxConfig(EnvConfig):
 
 class OctaxEnv(Env):
     def __init__(self, config: OctaxConfig):
+        from octax.environments import create_environment  # type: ignore
+
         self._env, self._metadata = create_environment(config.env_name)
 
         # Get observation shape by doing a dummy reset

@@ -33,10 +33,11 @@ def get_achievements():
     return Achievement
 
 
-"""Action masking taken from https://github.com/Doguhan58/craftax-maskedPPO-reward-shaping/blob/main/src/modules/environments/action_mask_wrapper.py. All credit to https://github.com/Doguhan58."""
-
-
 def compute_action_mask(state):
+    """Action masking taken from https://github.com/Doguhan58/craftax-maskedPPO-reward-shaping/blob/main/src/modules/environments/action_mask_wrapper.py.
+
+    All credit to https://github.com/Doguhan58.
+    """
     # Lazy import since it loads textures (and initializes jax to do so).
     from craftax.craftax.constants import BlockType, ItemType
 
@@ -59,12 +60,8 @@ def compute_action_mask(state):
     has_matching_gem = jnp.where(facing_fire_table, inv.ruby >= 1, inv.sapphire >= 1)
     ench_base = (state.player_mana >= 9) & (facing_fire_table | facing_ice_table) & has_matching_gem
 
-    item_on_tile = state.item_map[state.player_level][
-        state.player_position[0], state.player_position[1]
-    ]
-    tile_light = state.light_map[state.player_level][
-        state.player_position[0], state.player_position[1]
-    ]
+    item_on_tile = state.item_map[state.player_level][state.player_position[0], state.player_position[1]]
+    tile_light = state.light_map[state.player_level][state.player_position[0], state.player_position[1]]
     is_dark_here = tile_light < 0.5
     has_xp = state.player_xp >= 1
 
@@ -79,8 +76,12 @@ def compute_action_mask(state):
     craft_wood_stone = near_table & has_wood & has_stone
     craft_iron = near_table_furnace & has_wood & has_stone & has_iron & has_coal
 
-    sword_lt = lambda n: inv.sword < n
-    pick_lt = lambda n: inv.pickaxe < n
+    def sword_lt(n):
+        return inv.sword < n
+
+    def pick_lt(n):
+        return inv.pickaxe < n
+
     armour_sum = inv.armour.sum()
 
     true_scalar = jnp.bool_(True)
@@ -231,9 +232,7 @@ class CraftaxEnv(Env[CraftaxConfig]):
             info=self._achievements_info(craftax_state),
         )
 
-    def _inner_step_fn(
-        self, state: State, action: Array, key: Key[Array, ""]
-    ) -> tuple[StepOutput, State]:
+    def _inner_step_fn(self, state: State, action: Array, key: Key[Array, ""]) -> tuple[StepOutput, State]:
         obs, craftax_state, reward, done, info = self._env.step(
             key, state.env_state, action, self._env_params
         )

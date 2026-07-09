@@ -22,7 +22,9 @@ class Trajectory:
     action_masks: Float[Array, "T B A"]
     network_output: Any
     dones: Float[Array, "T B"]
-    valid_mask: Bool[Array, "T B"] # Marks steps taken before per-env termination in episodic mode (always True otherwise)
+    valid_mask: Bool[
+        Array, "T B"
+    ]  # Marks steps taken before per-env termination in episodic mode (always True otherwise)
     episode_returns: Float[Array, "T B"]
     episode_lengths: Float[Array, "T B"]
 

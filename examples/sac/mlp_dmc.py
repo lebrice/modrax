@@ -109,9 +109,7 @@ def main(cfg: MuJoCoPlaygroundConfig):
     )
 
     env = MuJoCoPlaygroundEnv(env_config)
-    network = MuJoCoSACNetwork(
-        env.obs_shape, env.action_size, network_config, nnx.Rngs(train_config.seed)
-    )
+    network = MuJoCoSACNetwork(env.obs_shape, env.action_size, network_config, nnx.Rngs(train_config.seed))
     optimizer = SACOptimizer(network.actor, network.critic, network.log_alpha, optimizer_config)
     alg = SACAlg(env, network, optimizer, alg_config, jax.random.key(train_config.seed))
 

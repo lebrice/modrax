@@ -38,13 +38,9 @@ def main(cfg: PGXConfig):
     )
 
     env = Env(env_config)
-    network = MRQNetwork(
-        env.obs_shape, env.action_size, network_config, nnx.Rngs(train_config.seed)
-    )
+    network = MRQNetwork(env.obs_shape, env.action_size, network_config, nnx.Rngs(train_config.seed))
     optimizer = Optimizer(optimizer_config, network)
-    alg = MRQAlg(
-        env, network, optimizer, alg_config, jax.random.key(train_config.seed)
-    )
+    alg = MRQAlg(env, network, optimizer, alg_config, jax.random.key(train_config.seed))
 
     trained_network = train(env, network, optimizer, alg, train_config)
     return trained_network

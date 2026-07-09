@@ -100,9 +100,7 @@ class MuJoCoPlaygroundEnv(Env):
             info={"step": jnp.int32(0)},
         )
 
-    def _inner_step_fn(
-        self, state: State, action: Array, key: Key[Array, ""]
-    ) -> tuple[StepOutput, State]:
+    def _inner_step_fn(self, state: State, action: Array, key: Key[Array, ""]) -> tuple[StepOutput, State]:
         mjx_state = self._env.step(state.env_state, action)
 
         step = state.info["step"] + 1

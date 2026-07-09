@@ -12,7 +12,7 @@ from jaxtyping import Array, Float, Int, Key
 from modrax.alg.pqn import PQNAlg, PQNConfig, PQNNetwork, PQNNetworkOutput, compute_total_updates
 from modrax.env.base import StateWithMetrics
 from modrax.env.craftax import CraftaxConfig, CraftaxEnv
-from modrax.network.gtrxl import GatedTransformerXL, GTrXLRecurrentState
+from modrax.network.gtrxl import GatedTransformerXL
 from modrax.optimizer import Optimizer, OptimizerConfig
 from modrax.policy import epsilon_greedy_policy
 from modrax.training import TrainConfig, WandbConfig, train
@@ -177,9 +177,7 @@ class CraftaxGTrXLNetwork(PQNNetwork):
         encoded = self._encode(flat_obs)
 
         # Reconstruct last_actions
-        last_actions = jnp.concatenate(
-            [initial_last_action[:, None], saved_actions[:, :-1]], axis=1
-        )
+        last_actions = jnp.concatenate([initial_last_action[:, None], saved_actions[:, :-1]], axis=1)
         encoded = self._concat_last_action(encoded, last_actions)
 
         # GTrXL forward (uses its own memory mechanism, not dones)
@@ -213,9 +211,7 @@ if __name__ == "__main__":
 
     gpu = ngn.GPU.L40S
     time = "12:00:00"
-    slurm_cfg = ngn.SlurmConfig(
-        partition=ngn.Partition.LONG, gpu=gpu, num_cpus=4, ram_gb=24, time=time
-    )
+    slurm_cfg = ngn.SlurmConfig(partition=ngn.Partition.LONG, gpu=gpu, num_cpus=4, ram_gb=24, time=time)
 
     def fn(num_transformer_layers, hidden_size, **kwargs):
         cfg = CraftaxGTrXLPQNConfig()
@@ -234,8 +230,6 @@ if __name__ == "__main__":
         fn,
         {"num_transformer_layers": [1], "hidden_size": [256, 512]},
         slurm_cfg,
-        extra_commands=[
-            "source /home/mila/m/marco.jiralerspong/projects/modrax/.venv/bin/activate"
-        ],
+        extra_commands=["source /home/mila/m/marco.jiralerspong/projects/modrax/.venv/bin/activate"],
         num_workers=2,
     )

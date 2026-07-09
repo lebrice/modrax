@@ -67,18 +67,14 @@ class OctaxEnv(Env):
             action_mask=jnp.ones(self.action_size, dtype=jnp.bool),
         )
 
-    def _inner_step_fn(
-        self, state: State, action: Array, key: Key[Array, ""]
-    ) -> tuple[StepOutput, State]:
+    def _inner_step_fn(self, state: State, action: Array, key: Key[Array, ""]) -> tuple[StepOutput, State]:
         next_env_state, next_obs, reward, terminated, truncated, info = self._env.step(
             state.env_state, action
         )
 
         done = jnp.logical_or(terminated, truncated).astype(jnp.bool)
 
-        step_output = StepOutput(
-            reward=reward, done=done, truncation=truncated.astype(jnp.bool), info=info
-        )
+        step_output = StepOutput(reward=reward, done=done, truncation=truncated.astype(jnp.bool), info=info)
         new_state = State(
             env_state=next_env_state,
             obs=self._transpose_obs(next_obs),

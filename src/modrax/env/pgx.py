@@ -74,9 +74,7 @@ class PGXEnv(Env):
             info={"current_player": pgx_state.current_player, "turn": 0},
         )
 
-    def _inner_step_fn(
-        self, state: State, action: Array, key: Key[Array, ""]
-    ) -> tuple[StepOutput, State]:
+    def _inner_step_fn(self, state: State, action: Array, key: Key[Array, ""]) -> tuple[StepOutput, State]:
         step = state.env_state._step_count
         pgx_state = self._env.step(state.env_state, action, key)
 

@@ -59,9 +59,7 @@ class GatedTransformerXL(nnx.Module):
         self.tf_layers = make_transformer_layer(rngs)
 
     def initialize_carry(self, batch_size: int):
-        memory = jnp.zeros(
-            (batch_size, self.rollout_memory_len, self.num_layers, self.qkv_features)
-        )
+        memory = jnp.zeros((batch_size, self.rollout_memory_len, self.num_layers, self.qkv_features))
         mask = jnp.zeros((batch_size, 1, 1, 1 + self.rollout_memory_len))
 
         self.carry = nnx.Variable(GTrXLRecurrentState(memory=memory, mask=mask))

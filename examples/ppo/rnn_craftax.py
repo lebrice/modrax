@@ -36,9 +36,7 @@ class CraftaxRNNPPOConfig(TrainConfig):
         optimistic_reset=True,
     )
     network_cfg: CraftaxRNNNetworkConfig = CraftaxRNNNetworkConfig()
-    optimizer_cfg: OptimizerConfig = OptimizerConfig(
-        learning_rate=2e-4, gradient_clip=1.0, lr_decay=True
-    )
+    optimizer_cfg: OptimizerConfig = OptimizerConfig(learning_rate=2e-4, gradient_clip=1.0, lr_decay=True)
     alg_cfg: PPOConfig = PPOConfig(
         total_steps=1_000_000_000,
         num_gen_steps=129,
@@ -77,9 +75,7 @@ class CraftaxRNNNetwork(PPONetwork):
             rngs=rngs,
         )
         self.rnn.initialize_carry(num_envs)
-        self.policy_head = MLP(
-            cfg.rnn_hidden_dim, cfg.policy_hidden_dims, num_actions, relu, rngs=rngs
-        )
+        self.policy_head = MLP(cfg.rnn_hidden_dim, cfg.policy_hidden_dims, num_actions, relu, rngs=rngs)
         self.value_head = MLP(cfg.rnn_hidden_dim, cfg.value_hidden_dims, 1, relu, rngs=rngs)
 
     def train_forward(
@@ -117,9 +113,7 @@ def main(cfg: CraftaxRNNPPOConfig):
     network = CraftaxRNNNetwork(
         env.obs_shape, env.action_size, cfg.alg_cfg.num_envs, cfg.network_cfg, nnx.Rngs(cfg.seed)
     )
-    optimizer = Optimizer(
-        cfg.optimizer_cfg, network, total_num_updates=compute_total_updates(cfg.alg_cfg)
-    )
+    optimizer = Optimizer(cfg.optimizer_cfg, network, total_num_updates=compute_total_updates(cfg.alg_cfg))
     alg = PPOAlg(env, network, optimizer, cfg.alg_cfg, key=key)
 
     train(env, network, optimizer, alg, cfg)

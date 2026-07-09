@@ -141,12 +141,8 @@ class MRQNetwork(Network):
         )  # MDP predictor (next_zs, reward, done)
 
         # Value networks (twin Q-networks)
-        self.value_1 = ValueNetwork(
-            config.zsa_dim, config.value_hdim, config.value_activation, rngs
-        )
-        self.value_2 = ValueNetwork(
-            config.zsa_dim, config.value_hdim, config.value_activation, rngs
-        )
+        self.value_1 = ValueNetwork(config.zsa_dim, config.value_hdim, config.value_activation, rngs)
+        self.value_2 = ValueNetwork(config.zsa_dim, config.value_hdim, config.value_activation, rngs)
 
         # Actor network
         self.actor = MLP(
@@ -204,9 +200,7 @@ class MRQNetwork(Network):
         return self.state_action_encoder(jnp.concat([zs, za], axis=-1))
 
 
-def gumbel_softmax(
-    logits: Float[Array, "B A"], key: Key[Array, ""], tau: float = 1.0
-) -> Float[Array, "B A"]:
+def gumbel_softmax(logits: Float[Array, "B A"], key: Key[Array, ""], tau: float = 1.0) -> Float[Array, "B A"]:
     gumbel_noise = jax.random.gumbel(key, logits.shape)
     return jax.nn.softmax((logits + gumbel_noise) / tau, axis=-1)
 
@@ -273,9 +267,7 @@ def rl_update(network, target_network, optimizer, batch, config, key):
         # Mask out q if done was hit within reward horizon
         next_q = next_q * minibatch.q_mask
 
-        q_target = (
-            minibatch.multi_step_reward + term_discount * next_q * target_reward_scale
-        ) / reward_scale
+        q_target = (minibatch.multi_step_reward + term_discount * next_q * target_reward_scale) / reward_scale
         q_target = jax.lax.stop_gradient(q_target)
 
         # Get current
@@ -403,9 +395,7 @@ class MRQAlg(Alg):
         # Generate trajectories for buffer initialization
         env_state = self.env.reset(jax.random.split(key, alg_cfg.num_envs))
         num_steps = self.max_h
-        env_state, trajectory = trajectory_rollout(
-            network, self.env.step, env_state, num_steps, key
-        )
+        env_state, trajectory = trajectory_rollout(network, self.env.step, env_state, num_steps, key)
 
         # Initialize buffer
         self.buffer = ReplayBuffer(max_size=alg_cfg.buffer_size)

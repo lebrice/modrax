@@ -66,10 +66,7 @@ class NnxRNN(nnx.Module):
 
     def initialize_carry(self, batch_size: int):
         self.carry = nnx.Variable(
-            [
-                cell.initialize_carry((batch_size, cell.in_features), rngs=self.rngs)
-                for cell in self.cells
-            ]
+            [cell.initialize_carry((batch_size, cell.in_features), rngs=self.rngs) for cell in self.cells]
         )
 
     def _reset_carry(self, carry, done):
@@ -97,9 +94,7 @@ class NnxRNN(nnx.Module):
             new_carry = self._reset_carry(new_carry, done)
             return new_carry, x
 
-        _, out = nnx.scan(step, in_axes=(nnx.Carry, 1), out_axes=(nnx.Carry, 1))(
-            init_carry, (x, dones)
-        )
+        _, out = nnx.scan(step, in_axes=(nnx.Carry, 1), out_axes=(nnx.Carry, 1))(init_carry, (x, dones))
         return out
 
     def _eval_forward(self, x: Float[Array, "B D"]):

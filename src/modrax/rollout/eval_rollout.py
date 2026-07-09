@@ -45,9 +45,7 @@ def eval_rollout(
         )
 
     step_keys = jax.random.split(key, max_steps)
-    (_, final_env_state, done_mask, episode_returns, episode_lengths), trajectories = nnx.scan(
-        step
-    )(
+    (_, final_env_state, done_mask, episode_returns, episode_lengths), trajectories = nnx.scan(step)(
         (
             network,
             eval_env_state,

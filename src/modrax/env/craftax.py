@@ -7,6 +7,7 @@ from typing import Literal
 import jax
 import jax.numpy as jnp
 import numpy as np
+from craftax.craftax.craftax_state import EnvState
 from craftax.craftax_env import make_craftax_env_from_name
 from jaxtyping import Array, Key
 
@@ -33,7 +34,7 @@ def get_achievements():
     return Achievement
 
 
-def compute_action_mask(state):
+def compute_action_mask(state: EnvState):
     """Action masking taken from https://github.com/Doguhan58/craftax-maskedPPO-reward-shaping/blob/main/src/modules/environments/action_mask_wrapper.py.
 
     All credit to https://github.com/Doguhan58.

@@ -87,9 +87,9 @@ def compute_gae_advantages(
     last_val = values[:, -1]
 
     transitions = (trajectory.dones[:, :-1], values[:, :-1], trajectory.rewards[:, :-1])
-    _, advantages = nnx.scan(
-        backwards_fn, in_axes=(nnx.Carry, 1), out_axes=(nnx.Carry, 1), reverse=True
-    )((jnp.zeros_like(last_val), last_val), transitions)
+    _, advantages = nnx.scan(backwards_fn, in_axes=(nnx.Carry, 1), out_axes=(nnx.Carry, 1), reverse=True)(
+        (jnp.zeros_like(last_val), last_val), transitions
+    )
     returns = advantages + values[:, :-1]
     return advantages, returns
 
@@ -97,9 +97,7 @@ def compute_gae_advantages(
 def ppo_loss(network: PPONetwork, minibatch, config: PPOConfig):
     # Network forward
     batch = minibatch["trajectory"]
-    out = network.train_forward(
-        batch.obs, batch.dones, minibatch["init_carry"], batch.network_output.carry
-    )
+    out = network.train_forward(batch.obs, batch.dones, minibatch["init_carry"], batch.network_output.carry)
     values, action_logits = out.value.squeeze(-1), out.policy
     old_values = batch.network_output.value.squeeze(-1)
 
@@ -138,9 +136,7 @@ def ppo_loss(network: PPONetwork, minibatch, config: PPOConfig):
 
     # Total loss
     total_loss = (
-        actor_loss.mean()
-        + config.value_coeff * critic_loss.mean()
-        - config.entropy_coeff * entropy.mean()
+        actor_loss.mean() + config.value_coeff * critic_loss.mean() - config.entropy_coeff * entropy.mean()
     )
 
     info = {
@@ -206,9 +202,7 @@ class PPOAlg(Alg):
         for epoch_key in epoch_keys:
             minibatch_size = self.cfg.num_envs // self.cfg.num_minibatches
             minibatches = make_trajectory_minibatches(all_data, epoch_key, minibatch_size)
-            loss, infos = update_network_minibatches(
-                network, optimizer, minibatches, ppo_loss, self.cfg
-            )
+            loss, infos = update_network_minibatches(network, optimizer, minibatches, ppo_loss, self.cfg)
 
         metrics = compute_training_metrics(data)
         metrics.update(jax.tree.map(lambda x: x.mean(), infos))

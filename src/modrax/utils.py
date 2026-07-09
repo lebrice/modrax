@@ -19,11 +19,8 @@ from modrax.network.base import Network
 from modrax.optimizer import Optimizer
 from modrax.types import Config
 
-Out = typing.TypeVar("Out")
-ConfigType = typing.TypeVar("ConfigType", bound=Config)
 
-
-def add_cli(fn: Callable[[ConfigType], Out]):
+def add_cli[ConfigType: Config, Out](fn: Callable[[ConfigType], Out]):
     """Adds the simple command-line interface to run this function.
 
     The wrapped function should accept a dataclass as its first (and only) argument.
@@ -42,9 +39,7 @@ def add_cli(fn: Callable[[ConfigType], Out]):
         if not cfg:
             # Inspect the function to figure out the type of config that needs to be parsed.
             config_type = typing.get_type_hints(fn).popitem()[1]
-            cfg = simple_parsing.parse(
-                config_type, formatter_class=_FormatterClass, description=fn.__doc__
-            )
+            cfg = simple_parsing.parse(config_type, formatter_class=_FormatterClass, description=fn.__doc__)
             assert cfg
         return fn(cfg)
 
@@ -144,9 +139,7 @@ def make_trajectory_minibatches(data: PyTree, key: Key[Array, ""], minibatch_siz
     num_batches = batch_size // minibatch_size
 
     # Reshape into minibatches: (B, T, ...) -> (num_batches, minibatch_size, T, ...)
-    minibatches = jax.tree_util.tree_map(
-        lambda x: x.reshape(num_batches, minibatch_size, *x.shape[1:]), data
-    )
+    minibatches = jax.tree_util.tree_map(lambda x: x.reshape(num_batches, minibatch_size, *x.shape[1:]), data)
 
     return minibatches
 
@@ -159,9 +152,7 @@ def make_transition_minibatches(all_data: PyTree, key: Key[Array, ""], minibatch
     num_batches = num_samples // minibatch_size
 
     permutation = jax.random.permutation(key, num_samples)
-    shuffled_data = jax.tree.map(
-        lambda x: x[permutation][: num_batches * minibatch_size], flat_data
-    )
+    shuffled_data = jax.tree.map(lambda x: x[permutation][: num_batches * minibatch_size], flat_data)
     minibatches = jax.tree.map(
         lambda x: x.reshape(num_batches, minibatch_size, *x.shape[1:]), shuffled_data
     )  # Extra dimension to match train_forward requirements
@@ -220,9 +211,7 @@ def ema_update(source: nnx.Module, target: nnx.Module, tau: float):
     """Update target network parameters with exponential moving average of source."""
     source_params = nnx.state(source, nnx.Param)
     target_params = nnx.state(target, nnx.Param)
-    new_target_params = jax.tree.map(
-        lambda s, t: tau * s + (1 - tau) * t, source_params, target_params
-    )
+    new_target_params = jax.tree.map(lambda s, t: tau * s + (1 - tau) * t, source_params, target_params)
     nnx.update(target, new_target_params)
 
     # Copy non-parameter state (e.g. BatchNorm running stats) directly
@@ -239,7 +228,4 @@ def render_trajectories(
     Each array has shape (T, H, W, 3) with dtype uint8.
     """
     num_trajectories = trajectories.obs.shape[1]
-    return [
-        env.batch_render(jax.tree.map(lambda x: x[:, i], trajectories))
-        for i in range(num_trajectories)
-    ]
+    return [env.batch_render(jax.tree.map(lambda x: x[:, i], trajectories)) for i in range(num_trajectories)]

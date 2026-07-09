@@ -1,7 +1,7 @@
 """Train recurrent PQN on Craftax."""
 
-from dataclasses import dataclass
 import dataclasses
+from dataclasses import dataclass
 
 import jax
 import jax.numpy as jnp
@@ -196,9 +196,7 @@ if __name__ == "__main__":
 
     gpu = ngn.GPU.L40S
     time = "12:00:00"
-    slurm_cfg = ngn.SlurmConfig(
-        partition=ngn.Partition.LONG, gpu=gpu, num_cpus=4, ram_gb=24, time=time
-    )
+    slurm_cfg = ngn.SlurmConfig(partition=ngn.Partition.LONG, gpu=gpu, num_cpus=4, ram_gb=24, time=time)
 
     def fn(num_rnn_layers, hidden_size, **kwargs):
         cfg = CraftaxPQNConfig()
@@ -217,8 +215,6 @@ if __name__ == "__main__":
         fn,
         {"num_rnn_layers": [1], "hidden_size": [512]},
         slurm_cfg,
-        extra_commands=[
-            "source /home/mila/m/marco.jiralerspong/projects/modrax/.venv/bin/activate"
-        ],
+        extra_commands=["source /home/mila/m/marco.jiralerspong/projects/modrax/.venv/bin/activate"],
         num_workers=2,
     )

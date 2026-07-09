@@ -77,15 +77,9 @@ class SACNetwork(Network):
 
 @dataclass(frozen=True)
 class SACOptimizerConfig(OptimizerConfig):
-    q_optimizer_cfg: OptimizerConfig = field(
-        default_factory=lambda: OptimizerConfig(learning_rate=1e-3)
-    )
-    actor_optimizer_cfg: OptimizerConfig = field(
-        default_factory=lambda: OptimizerConfig(learning_rate=1e-3)
-    )
-    alpha_optimizer_cfg: OptimizerConfig = field(
-        default_factory=lambda: OptimizerConfig(learning_rate=3e-4)
-    )
+    q_optimizer_cfg: OptimizerConfig = field(default_factory=lambda: OptimizerConfig(learning_rate=1e-3))
+    actor_optimizer_cfg: OptimizerConfig = field(default_factory=lambda: OptimizerConfig(learning_rate=1e-3))
+    alpha_optimizer_cfg: OptimizerConfig = field(default_factory=lambda: OptimizerConfig(learning_rate=3e-4))
 
 
 class SACOptimizer(Optimizer):
@@ -135,9 +129,7 @@ def value_update(
         return value_loss, {}
 
     network.critic.train()
-    (loss, info), grads = nnx.value_and_grad(value_loss, has_aux=True)(
-        network.critic, minibatch, key
-    )
+    (loss, info), grads = nnx.value_and_grad(value_loss, has_aux=True)(network.critic, minibatch, key)
     optimizer.critic.update(network.critic, grads)
     network.critic.eval()
 
@@ -160,9 +152,7 @@ def policy_update(
         return actor_loss, {}
 
     network.actor.train()
-    (loss, info), grads = nnx.value_and_grad(policy_loss, has_aux=True)(
-        network.actor, minibatch, key
-    )
+    (loss, info), grads = nnx.value_and_grad(policy_loss, has_aux=True)(network.actor, minibatch, key)
     optimizer.actor.update(network.actor, grads)
     network.actor.eval()
 
@@ -184,9 +174,7 @@ def alpha_update(
         alpha_loss = (-jnp.exp(log_alpha.param.value) * (log_pi + target_entropy)).mean()
         return alpha_loss, {}
 
-    (loss, info), grads = nnx.value_and_grad(alpha_loss, has_aux=True)(
-        network.log_alpha, minibatch, key
-    )
+    (loss, info), grads = nnx.value_and_grad(alpha_loss, has_aux=True)(network.log_alpha, minibatch, key)
     optimizer.alpha.update(network.log_alpha, grads)
 
     return loss, info
@@ -219,9 +207,7 @@ class SACAlg(Alg):
         env_state = self.env.reset(jax.random.split(key, self.cfg.num_envs))
         num_steps = int(self.cfg.init_buffer_size / self.cfg.num_envs)
 
-        env_state, trajectories = transitions_rollout(
-            network, self.env.step, env_state, num_steps, key
-        )
+        env_state, trajectories = transitions_rollout(network, self.env.step, env_state, num_steps, key)
         transitions = jax.tree.map(lambda x: x.reshape(-1, *x.shape[2:]), trajectories)
 
         # Init buffer
@@ -240,9 +226,7 @@ class SACAlg(Alg):
         metrics = {}
 
         # Generate data
-        env_state, trajectories = transitions_rollout(
-            network, self.env.step, env_state, 1, rollout_key
-        )
+        env_state, trajectories = transitions_rollout(network, self.env.step, env_state, 1, rollout_key)
         transitions = jax.tree.map(lambda x: x.reshape(-1, *x.shape[2:]), trajectories)
         buffer_state = self.buffer.add(buffer_state, transitions)
 

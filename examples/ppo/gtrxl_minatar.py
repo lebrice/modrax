@@ -74,9 +74,7 @@ class MinAtarGTrXLNetwork(PPONetwork):
             cached_train=cfg.cached_train,
         )
         self.gtrxl.initialize_carry(num_envs)
-        self.policy_head = MLP(
-            cfg.encoder_dim, cfg.policy_hidden_dims, num_actions, relu, rngs=rngs
-        )
+        self.policy_head = MLP(cfg.encoder_dim, cfg.policy_hidden_dims, num_actions, relu, rngs=rngs)
         self.value_head = MLP(cfg.encoder_dim, cfg.value_hidden_dims, 1, relu, rngs=rngs)
 
     def train_forward(

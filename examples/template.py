@@ -18,6 +18,7 @@ from modrax.utils import (
     make_transition_minibatches,
     update_network_minibatches,
 )
+# ruff: noqa
 
 """ CONFIG """
 
@@ -63,9 +64,7 @@ def loss_fn(network: MyNetwork, minibatch, config: AlgConfig): ...
 
 
 class MyAlg(Alg):
-    def __init__(
-        self, env: Env, network: Network, optimizer: Optimizer, cfg: AlgConfig, key: jax.Array
-    ):
+    def __init__(self, env: Env, network: Network, optimizer: Optimizer, cfg: AlgConfig, key: jax.Array):
         super().__init__(env, network, optimizer, cfg, key)
         ...
 
@@ -74,6 +73,7 @@ class MyAlg(Alg):
     def __call__(self, key: jax.Array) -> dict[str, float]: ...
 
     def eval(self, key: jax.Array): ...
+
 
 @add_cli
 def main(cfg: Config):

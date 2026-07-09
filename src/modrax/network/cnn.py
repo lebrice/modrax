@@ -3,7 +3,6 @@
 from typing import Callable, Sequence
 
 import jax
-import jax.numpy as jnp
 from flax import nnx
 from flax.nnx import initializers
 from jaxtyping import Array, Float
@@ -83,9 +82,7 @@ class CNN(nnx.Module):
 
         # Optional layer norm (no learnable affine to match reference)
         self.ln = (
-            nnx.LayerNorm(output_dim, use_scale=False, use_bias=False, rngs=rngs)
-            if layer_norm
-            else None
+            nnx.LayerNorm(output_dim, use_scale=False, use_bias=False, rngs=rngs) if layer_norm else None
         )
 
     def __call__(self, x: Float[Array, "B H W C"]) -> Float[Array, "B D"]:

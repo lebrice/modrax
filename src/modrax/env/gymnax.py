@@ -66,12 +66,8 @@ class GymnaxEnv(Env):
             action_mask=jnp.ones(self.action_size, dtype=jnp.float32),
         )
 
-    def _inner_step_fn(
-        self, state: State, action: Array, key: Key[Array, ""]
-    ) -> tuple[StepOutput, State]:
-        obs, gymnax_state, reward, done, info = self._env.step(
-            key, state.env_state, action, self._env_params
-        )
+    def _inner_step_fn(self, state: State, action: Array, key: Key[Array, ""]) -> tuple[StepOutput, State]:
+        obs, gymnax_state, reward, done, info = self._env.step(key, state.env_state, action, self._env_params)
 
         step_output = StepOutput(reward=reward, done=done, truncation=jnp.bool_(False), info=info)
         new_state = State(

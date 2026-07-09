@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 import jax
 import jax.numpy as jnp
@@ -181,9 +181,7 @@ class TGMAlg(Alg):
             minibatch_size = self.cfg.num_envs // self.cfg.num_minibatches
             minibatches = make_trajectory_minibatches(all_data, epoch_key, minibatch_size)
 
-            loss, infos = update_network_minibatches(
-                network, optimizer, minibatches, tgm_loss, self.cfg
-            )
+            loss, infos = update_network_minibatches(network, optimizer, minibatches, tgm_loss, self.cfg)
 
         metrics = compute_training_metrics(trajectory)
         metrics.update(jax.tree.map(lambda x: x.mean(), infos))

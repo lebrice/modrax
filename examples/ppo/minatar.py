@@ -7,7 +7,7 @@ import jax
 from flax import nnx
 from jaxtyping import Array, Float, Key
 
-from modrax.alg.ppo import PPOAlg, PPOConfig, PPONetwork, PPONetworkOutput, compute_total_updates
+from modrax.alg.ppo import PPOAlg, PPOConfig, PPONetwork, PPONetworkOutput
 from modrax.env.base import StateWithMetrics
 from modrax.env.gymnax import GymnaxConfig, GymnaxEnv
 from modrax.network.mlp import MLP
@@ -45,18 +45,12 @@ class MinAtarConfig(TrainConfig):
 
 
 class MinAtarNetwork(PPONetwork):
-    def __init__(
-        self, obs_shape: Shape, num_actions: int, cfg: MinAtarNetworkConfig, rngs: nnx.Rngs
-    ):
+    def __init__(self, obs_shape: Shape, num_actions: int, cfg: MinAtarNetworkConfig, rngs: nnx.Rngs):
         self.is_recurrent = False
 
         relu = jax.nn.relu
-        self.encoder = MLP(
-            math.prod(obs_shape), cfg.encoder_hidden_dims, cfg.encoder_dim, relu, rngs=rngs
-        )
-        self.policy_head = MLP(
-            cfg.encoder_dim, cfg.policy_hidden_dims, num_actions, relu, rngs=rngs
-        )
+        self.encoder = MLP(math.prod(obs_shape), cfg.encoder_hidden_dims, cfg.encoder_dim, relu, rngs=rngs)
+        self.policy_head = MLP(cfg.encoder_dim, cfg.policy_hidden_dims, num_actions, relu, rngs=rngs)
         self.value_head = MLP(cfg.encoder_dim, cfg.value_hidden_dims, 1, relu, rngs=rngs)
 
     def _flatten_obs(self, obs: Float[Array, "B ..."]) -> Float[Array, "B D"]:

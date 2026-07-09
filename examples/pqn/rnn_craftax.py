@@ -174,7 +174,7 @@ class CraftaxRNNNetwork(PQNNetwork):
         self.last_action.value = jnp.where(done, 0, self.last_action.value)
 
     def get_carry(self):
-        return (self.rnn.carry.value, self.last_action.value)
+        return (self.rnn.carry.get_value(), self.last_action.get_value())
 
 
 def main(cfg):

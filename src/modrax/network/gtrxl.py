@@ -73,7 +73,7 @@ class GatedTransformerXL(nnx.Module):
         memory = jnp.where(done, 0, self.carry.memory)
         mask = jnp.where(done, 0, self.carry.mask)
 
-        self.carry.value = GTrXLRecurrentState(memory=memory, mask=mask)
+        self.carry.set_value(GTrXLRecurrentState(memory=memory, mask=mask))
 
     def _forward(
         self,
@@ -238,5 +238,5 @@ class GatedTransformerXL(nnx.Module):
         # Create carry to store for trainining later
         store_carry = GTrXLRecurrentState(memory=new_carry.memory[:, -1], mask=self.carry.mask)
 
-        self.carry.value = new_carry
+        self.carry.set_value(new_carry)
         return store_carry, x[:, 0, :]

@@ -117,7 +117,7 @@ class CraftaxGTrXLNetwork(PPONetwork):
         self.gtrxl.reset(done)
 
     def get_carry(self):
-        return self.gtrxl.carry.value
+        return self.gtrxl.carry.get_value()
 
 
 @add_cli

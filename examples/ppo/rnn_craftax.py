@@ -105,7 +105,7 @@ class CraftaxRNNNetwork(PPONetwork):
         self.rnn.reset(done)
 
     def get_carry(self):
-        return self.rnn.carry.value
+        return self.rnn.carry.get_value()
 
 
 @add_cli

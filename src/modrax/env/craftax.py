@@ -199,7 +199,7 @@ def _check_nearby_blocks(state, level_map):
     return near_table, near_furnace
 
 
-class CraftaxEnv(Env):
+class CraftaxEnv(Env[CraftaxConfig]):
     def __init__(self, config: CraftaxConfig):
         self._env = make_craftax_env_from_name(config.env_name, auto_reset=False)
         self._env_params = self._env.default_params
@@ -210,6 +210,16 @@ class CraftaxEnv(Env):
         self.action_size = self._env.action_space(self._env_params).n  # type: ignore
 
         super().__init__(config)
+
+        if "Classic" in self.config.env_name:
+            from craftax.craftax_classic.renderer import make_craftax_pixel_renderer
+
+            render_craftax_pixels = make_craftax_pixel_renderer(block_pixel_size=16)
+        else:
+            from craftax.craftax.renderer import make_craftax_pixel_renderer
+
+            render_craftax_pixels = make_craftax_pixel_renderer(block_pixel_size=16)
+        self._renderer = render_craftax_pixels
 
     def _inner_reset_fn(self, key: Key[Array, ""]) -> State:
         obs, craftax_state = self._env.reset(key, self._env_params)
@@ -251,16 +261,12 @@ class CraftaxEnv(Env):
         return {a.name.lower(): achievements[a.value] for a in get_achievements()}
 
     def _get_renderer(self):
-        if "Classic" in self.config.env_name:
-            from craftax.craftax_classic.renderer import render_craftax_pixels
-        else:
-            from craftax.craftax.renderer import render_craftax_pixels
-        return render_craftax_pixels
+        return self._renderer
 
     def render(self, state: State | StateWithMetrics) -> np.ndarray:
-        rgb_array = self._get_renderer()(state.env_state, block_pixel_size=16)
+        rgb_array = self._get_renderer()(state.env_state)
         return np.array(rgb_array, dtype=np.uint8)
 
     def batch_render(self, states: StateWithMetrics) -> np.ndarray:
-        frames = jax.vmap(self._get_renderer(), in_axes=(0, None))(states.env_state, 16)
+        frames = jax.vmap(self._get_renderer(), in_axes=(0, None))(states.env_state)
         return np.array(frames, dtype=np.uint8)

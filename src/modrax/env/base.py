@@ -48,15 +48,15 @@ class StepOutput(NamedTuple):
     info: Any
 
 
-class Env:
+class Env[EnvConfigType: EnvConfig]:
     obs_shape: Shape
     action_size: int
-    config: EnvConfig
+    config: EnvConfigType
 
-    def __init__(self, config: EnvConfig):
+    def __init__(self, config: EnvConfigType):
         if config.optimistic_reset and not config.auto_reset:
             print("Optimistic resets require auto_reset=True. Proceeding with auto_resets")
-            config = dataclasses.replace(config, auto_reset = True)
+            config = dataclasses.replace(config, auto_reset=True)
 
         self.config = config
 
@@ -110,9 +110,7 @@ class Env:
 
     def batch_render(self, states: StateWithMetrics) -> np.ndarray:
         """Render a batch of states [B ...], returning array of shape (B, H, W, 3) uint8."""
-        frames = [
-            self.render(jax.tree.map(lambda x: x[i], states)) for i in range(states.obs.shape[0])
-        ]
+        frames = [self.render(jax.tree.map(lambda x: x[i], states)) for i in range(states.obs.shape[0])]
         return np.stack(frames)
 
     def sample_action(self, key: Key[Array, ""], num_envs: int) -> Int[Array, " B"]:
